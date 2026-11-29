@@ -44,8 +44,7 @@ function PlacesInput({
   onPlaceSelected: (name: string, lat: number, lng: number) => void
   placeholder?: string
 }) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const autocompleteRef = useRef<any>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
   const onPlaceSelectedRef = useRef(onPlaceSelected)
   onPlaceSelectedRef.current = onPlaceSelected   // toujours à jour, pas de stale closure
   const [ready, setReady] = useState(false)
@@ -55,30 +54,25 @@ function PlacesInput({
   }, [])
 
   useEffect(() => {
-    if (!ready || !inputRef.current || autocompleteRef.current) return
-    const google = (window as any).google
-    autocompleteRef.current = new google.maps.places.Autocomplete(inputRef.current, {
-      fields: ['name', 'geometry', 'formatted_address'],
-    })
-    autocompleteRef.current.addListener('place_changed', () => {
-      const place = autocompleteRef.current.getPlace()
-      if (!place.geometry?.location) return
-      const lat = place.geometry.location.lat()
-      const lng = place.geometry.location.lng()
-      const name = place.name ?? place.formatted_address ?? ''
+    if (!ready || !containerRef.current || containerRef.current.firstChild) return
+    const el = new (window as any).google.maps.places.PlaceAutocompleteElement({})
+    if (initialValue) (el as any).value = initialValue
+    containerRef.current.appendChild(el)
+    el.addEventListener('gmp-placeselect', async ({ place }: any) => {
+      onInput?.()
+      await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
+      const lat = place.location.lat()
+      const lng = place.location.lng()
+      const name = place.displayName ?? place.formattedAddress ?? ''
       onPlaceSelectedRef.current(name, lat, lng)
     })
-  }, [ready])  // Pas de dépendance sur les callbacks — évite les re-attaches
+  }, [ready])
 
   return (
     <div className="relative">
-      <input
-        ref={inputRef}
-        type="text"
-        defaultValue={initialValue}   // non-contrôlé — Google gère la valeur
-        onChange={() => onInput?.()}   // juste pour détecter la frappe
-        placeholder={placeholder ?? 'Rechercher une gare, un aéroport…'}
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 pr-8"
+      <div
+        ref={containerRef}
+        className="w-full border border-gray-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-500"
       />
       {!ready && (
         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">…</span>

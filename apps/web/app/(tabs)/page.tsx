@@ -47,8 +47,8 @@ export default function BookingPage() {
   const [zones, setZones] = useState<Zone[]>([])
   const [selectedDest, setSelectedDest] = useState<Destination | null>(null)
 
-  const pickupRef = useRef<HTMLInputElement>(null)
-  const dropoffRef = useRef<HTMLInputElement>(null)
+  const pickupRef = useRef<HTMLDivElement>(null)
+  const dropoffRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     supabase.from('fare_packages').select('name, type, lat, lng').eq('active', true)
@@ -73,25 +73,23 @@ export default function BookingPage() {
   }, [])
 
   function initAutocomplete() {
-    const options = { componentRestrictions: { country: 'fr' }, fields: ['formatted_address', 'geometry'] }
-    if (pickupRef.current) {
-      const ac = new window.google.maps.places.Autocomplete(pickupRef.current, options)
-      ac.addListener('place_changed', () => {
-        const place = ac.getPlace()
-        if (place.geometry) {
-          setPickup(place.formatted_address)
-          setPickupCoords({ lat: place.geometry.location.lat(), lng: place.geometry.location.lng() })
-        }
+    const opts = { componentRestrictions: { country: 'fr' } }
+    if (pickupRef.current && !pickupRef.current.firstChild) {
+      const el = new (window.google.maps.places as any).PlaceAutocompleteElement(opts)
+      pickupRef.current.appendChild(el)
+      el.addEventListener('gmp-placeselect', async ({ place }: any) => {
+        await place.fetchFields({ fields: ['formattedAddress', 'location'] })
+        setPickup(place.formattedAddress ?? '')
+        setPickupCoords({ lat: place.location.lat(), lng: place.location.lng() })
       })
     }
-    if (dropoffRef.current) {
-      const ac = new window.google.maps.places.Autocomplete(dropoffRef.current, options)
-      ac.addListener('place_changed', () => {
-        const place = ac.getPlace()
-        if (place.geometry) {
-          setDropoff(place.formatted_address)
-          setDropoffCoords({ lat: place.geometry.location.lat(), lng: place.geometry.location.lng() })
-        }
+    if (dropoffRef.current && !dropoffRef.current.firstChild) {
+      const el = new (window.google.maps.places as any).PlaceAutocompleteElement(opts)
+      dropoffRef.current.appendChild(el)
+      el.addEventListener('gmp-placeselect', async ({ place }: any) => {
+        await place.fetchFields({ fields: ['formattedAddress', 'location'] })
+        setDropoff(place.formattedAddress ?? '')
+        setDropoffCoords({ lat: place.location.lat(), lng: place.location.lng() })
       })
     }
   }
@@ -218,11 +216,7 @@ export default function BookingPage() {
             {/* Pickup */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Adresse de départ</label>
-              <input ref={pickupRef} type="text" value={pickup}
-                onChange={e => { setPickup(e.target.value); setPickupCoords(null) }}
-                placeholder="10 Rue de la Paix, Mantes-la-Jolie"
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                autoComplete="off" />
+              <div ref={pickupRef} className="w-full border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition" />
             </div>
 
             {forfaitMode ? (
@@ -276,11 +270,7 @@ export default function BookingPage() {
             ) : (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Adresse d'arrivée</label>
-                <input ref={dropoffRef} type="text" value={dropoff}
-                  onChange={e => { setDropoff(e.target.value); setDropoffCoords(null) }}
-                  placeholder="Gare de Paris-Saint-Lazare"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
-                  autoComplete="off" />
+                <div ref={dropoffRef} className="w-full border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition" />
               </div>
             )}
 
