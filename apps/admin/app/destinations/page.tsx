@@ -19,7 +19,7 @@ const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? ''
 function loadGoogleMaps(apiKey: string): Promise<void> {
   return new Promise((resolve) => {
     if (typeof window === 'undefined') return
-    if ((window as any).google?.maps?.places) { resolve(); return }
+    if ((window as any).google?.maps?.importLibrary) { resolve(); return }
     const existing = document.getElementById('gm-script')
     if (existing) { existing.addEventListener('load', () => resolve()); return }
     const script = document.createElement('script')
@@ -47,25 +47,32 @@ function PlacesInput({
   const containerRef = useRef<HTMLDivElement>(null)
   const onPlaceSelectedRef = useRef(onPlaceSelected)
   onPlaceSelectedRef.current = onPlaceSelected   // toujours à jour, pas de stale closure
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState<any>(null)
 
   useEffect(() => {
-    loadGoogleMaps(MAPS_API_KEY).then(() => setReady(true))
+    loadGoogleMaps(MAPS_API_KEY).then(async () => {
+      const { PlaceAutocompleteElement } = await (window as any).google.maps.importLibrary('places')
+      setReady(PlaceAutocompleteElement)
+    })
   }, [])
 
   useEffect(() => {
     if (!ready || !containerRef.current || containerRef.current.firstChild) return
-    const el = new (window as any).google.maps.places.PlaceAutocompleteElement({})
+    const el = new (ready as any)({})
     el.style.colorScheme = 'light'
     if (initialValue) (el as any).value = initialValue
     containerRef.current.appendChild(el)
-    el.addEventListener('gmp-placeselect', async ({ place }: any) => {
-      onInput?.()
-      await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
-      const lat = place.location.lat()
-      const lng = place.location.lng()
-      const name = place.displayName ?? place.formattedAddress ?? ''
-      onPlaceSelectedRef.current(name, lat, lng)
+    el.addEventListener('gmp-placeselect', async (e: any) => {
+      try {
+        const place = e.place
+        onInput?.()
+        await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
+        if (!place.location) return
+        const lat = place.location.lat()
+        const lng = place.location.lng()
+        const name = place.displayName ?? place.formattedAddress ?? ''
+        onPlaceSelectedRef.current(name, lat, lng)
+      } catch {}
     })
   }, [ready])
 

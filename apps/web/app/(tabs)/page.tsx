@@ -66,35 +66,47 @@ export default function BookingPage() {
   }, [])
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (window.google) { clearInterval(interval); initAutocomplete() }
-    }, 200)
-    return () => clearInterval(interval)
-  }, [])
+    let cancelled = false
+    async function initAutocomplete() {
+      while (!window.google?.maps?.importLibrary) {
+        if (cancelled) return
+        await new Promise(r => setTimeout(r, 200))
+      }
+      const { PlaceAutocompleteElement } = await (window.google.maps as any).importLibrary('places') as any
+      if (cancelled) return
+      const opts = { componentRestrictions: { country: 'fr' } }
 
-  function initAutocomplete() {
-    const opts = { componentRestrictions: { country: 'fr' } }
-    if (pickupRef.current && !pickupRef.current.firstChild) {
-      const el = new (window.google.maps.places as any).PlaceAutocompleteElement(opts)
-      el.style.colorScheme = 'light'
-      pickupRef.current.appendChild(el)
-      el.addEventListener('gmp-placeselect', async ({ place }: any) => {
-        await place.fetchFields({ fields: ['formattedAddress', 'location'] })
-        setPickup(place.formattedAddress ?? '')
-        setPickupCoords({ lat: place.location.lat(), lng: place.location.lng() })
-      })
+      if (pickupRef.current && !pickupRef.current.firstChild) {
+        const el = new PlaceAutocompleteElement(opts)
+        el.style.colorScheme = 'light'
+        pickupRef.current.appendChild(el)
+        el.addEventListener('gmp-placeselect', async (e: any) => {
+          try {
+            const place = e.place
+            await place.fetchFields({ fields: ['formattedAddress', 'location'] })
+            setPickup(place.formattedAddress ?? '')
+            if (place.location) setPickupCoords({ lat: place.location.lat(), lng: place.location.lng() })
+          } catch {}
+        })
+      }
+
+      if (dropoffRef.current && !dropoffRef.current.firstChild) {
+        const el = new PlaceAutocompleteElement(opts)
+        el.style.colorScheme = 'light'
+        dropoffRef.current.appendChild(el)
+        el.addEventListener('gmp-placeselect', async (e: any) => {
+          try {
+            const place = e.place
+            await place.fetchFields({ fields: ['formattedAddress', 'location'] })
+            setDropoff(place.formattedAddress ?? '')
+            if (place.location) setDropoffCoords({ lat: place.location.lat(), lng: place.location.lng() })
+          } catch {}
+        })
+      }
     }
-    if (dropoffRef.current && !dropoffRef.current.firstChild) {
-      const el = new (window.google.maps.places as any).PlaceAutocompleteElement(opts)
-      el.style.colorScheme = 'light'
-      dropoffRef.current.appendChild(el)
-      el.addEventListener('gmp-placeselect', async ({ place }: any) => {
-        await place.fetchFields({ fields: ['formattedAddress', 'location'] })
-        setDropoff(place.formattedAddress ?? '')
-        setDropoffCoords({ lat: place.location.lat(), lng: place.location.lng() })
-      })
-    }
-  }
+    initAutocomplete()
+    return () => { cancelled = true }
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
