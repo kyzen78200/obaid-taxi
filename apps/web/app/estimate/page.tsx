@@ -32,6 +32,10 @@ export default function EstimatePage() {
 
   const scheduledDate = new Date(session.scheduled_at)
 
+  const hasLongDistancePromo = !session.forfait_name && session.distance_km > 20
+  const promoMin = hasLongDistancePromo ? Math.round(session.estimated_min * 0.8) : null
+  const promoMax = hasLongDistancePromo ? Math.round(session.estimated_max * 0.8) : null
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
@@ -44,14 +48,37 @@ export default function EstimatePage() {
         {/* Estimation principale */}
         <div className="bg-white rounded-2xl shadow-sm p-6">
           <p className="text-xs text-gray-400 font-medium mb-1">Estimation</p>
-          <div className="flex items-baseline gap-2 mb-1">
-            <span className="text-4xl font-bold text-gray-900">
-              {session.estimated_min === session.estimated_max
-                ? `${session.estimated_min} €`
-                : `${session.estimated_min} – ${session.estimated_max} €`}
-            </span>
-          </div>
-          <p className="text-xs text-gray-400">Prix final confirmé par le gestionnaire</p>
+          {hasLongDistancePromo ? (
+            <>
+              <div className="flex items-baseline gap-2 mb-0.5">
+                <span className="text-xl font-medium text-gray-400 line-through">
+                  {session.estimated_min === session.estimated_max
+                    ? `${session.estimated_min} €`
+                    : `${session.estimated_min} – ${session.estimated_max} €`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="bg-green-600 text-white text-xs font-bold px-2 py-0.5 rounded-md">-20%</span>
+                <span className="text-4xl font-bold text-green-600">
+                  {promoMin === promoMax
+                    ? `${promoMin} €`
+                    : `${promoMin} – ${promoMax} €`}
+                </span>
+              </div>
+              <p className="text-xs text-green-700 font-medium">Réduction longue distance appliquée</p>
+            </>
+          ) : (
+            <>
+              <div className="flex items-baseline gap-2 mb-1">
+                <span className="text-4xl font-bold text-gray-900">
+                  {session.estimated_min === session.estimated_max
+                    ? `${session.estimated_min} €`
+                    : `${session.estimated_min} – ${session.estimated_max} €`}
+                </span>
+              </div>
+              <p className="text-xs text-gray-400">Prix final confirmé par le gestionnaire</p>
+            </>
+          )}
 
           <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 gap-3 text-sm">
             {session.forfait_name ? (
