@@ -14,5 +14,15 @@ body {
   color: #111827;
 }
 
-/* Google Places Autocomplete dropdown */
+/* Google Places Autocomplete dropdown (legacy) */
 .pac-container { z-index: 99999 !important; pointer-events: auto !important; }
+
+/* New PlaceAutocompleteElement — force light theme */
+gmp-place-autocomplete {
+  color-scheme: light;
+  --gmpx-color-surface: #ffffff;
+  --gmpx-color-on-surface: #111827;
+  --gmpx-color-on-surface-variant: #6b7280;
+  --gmpx-color-primary: #2563eb;
+  width: 100%;
+}

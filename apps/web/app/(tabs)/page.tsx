@@ -76,6 +76,7 @@ export default function BookingPage() {
     const opts = { componentRestrictions: { country: 'fr' } }
     if (pickupRef.current && !pickupRef.current.firstChild) {
       const el = new (window.google.maps.places as any).PlaceAutocompleteElement(opts)
+      el.style.colorScheme = 'light'
       pickupRef.current.appendChild(el)
       el.addEventListener('gmp-placeselect', async ({ place }: any) => {
         await place.fetchFields({ fields: ['formattedAddress', 'location'] })
@@ -85,6 +86,7 @@ export default function BookingPage() {
     }
     if (dropoffRef.current && !dropoffRef.current.firstChild) {
       const el = new (window.google.maps.places as any).PlaceAutocompleteElement(opts)
+      el.style.colorScheme = 'light'
       dropoffRef.current.appendChild(el)
       el.addEventListener('gmp-placeselect', async ({ place }: any) => {
         await place.fetchFields({ fields: ['formattedAddress', 'location'] })
@@ -216,7 +218,7 @@ export default function BookingPage() {
             {/* Pickup */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Adresse de départ</label>
-              <div ref={pickupRef} className="w-full border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition" />
+              <div ref={pickupRef} className="w-full border border-gray-300 rounded-xl focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition" />
             </div>
 
             {forfaitMode ? (
@@ -270,7 +272,7 @@ export default function BookingPage() {
             ) : (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Adresse d'arrivée</label>
-                <div ref={dropoffRef} className="w-full border border-gray-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition" />
+                <div ref={dropoffRef} className="w-full border border-gray-300 rounded-xl focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition" />
               </div>
             )}
 

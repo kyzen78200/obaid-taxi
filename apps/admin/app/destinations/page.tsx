@@ -24,7 +24,7 @@ function loadGoogleMaps(apiKey: string): Promise<void> {
     if (existing) { existing.addEventListener('load', () => resolve()); return }
     const script = document.createElement('script')
     script.id = 'gm-script'
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&v=weekly&loading=async`
     script.async = true
     script.onload = () => resolve()
     document.head.appendChild(script)
@@ -56,6 +56,7 @@ function PlacesInput({
   useEffect(() => {
     if (!ready || !containerRef.current || containerRef.current.firstChild) return
     const el = new (window as any).google.maps.places.PlaceAutocompleteElement({})
+    el.style.colorScheme = 'light'
     if (initialValue) (el as any).value = initialValue
     containerRef.current.appendChild(el)
     el.addEventListener('gmp-placeselect', async ({ place }: any) => {
