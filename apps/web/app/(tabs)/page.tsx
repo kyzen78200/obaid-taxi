@@ -74,14 +74,14 @@ export default function BookingPage() {
       }
       const { PlaceAutocompleteElement } = await (window.google.maps as any).importLibrary('places') as any
       if (cancelled) return
-      const opts = { componentRestrictions: { country: 'fr' } }
+      const opts = { includedRegionCodes: ['fr'] }
 
       if (pickupRef.current && !pickupRef.current.firstChild) {
         const el = new PlaceAutocompleteElement(opts)
         el.style.colorScheme = 'light'
         pickupRef.current.appendChild(el)
-        el.addEventListener('gmp-placeselect', async (e: any) => {
-          const place = e.place ?? e.detail?.place
+        el.addEventListener('gmp-select', async (e: any) => {
+          const place = e.placePrediction?.toPlace()
           if (!place) return
           await place.fetchFields({ fields: ['formattedAddress', 'location'] })
           setPickup(place.formattedAddress ?? '')
@@ -93,8 +93,8 @@ export default function BookingPage() {
         const el = new PlaceAutocompleteElement(opts)
         el.style.colorScheme = 'light'
         dropoffRef.current.appendChild(el)
-        el.addEventListener('gmp-placeselect', async (e: any) => {
-          const place = e.place ?? e.detail?.place
+        el.addEventListener('gmp-select', async (e: any) => {
+          const place = e.placePrediction?.toPlace()
           if (!place) return
           await place.fetchFields({ fields: ['formattedAddress', 'location'] })
           setDropoff(place.formattedAddress ?? '')

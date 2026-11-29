@@ -60,12 +60,12 @@ function PlacesInput({
 
   useEffect(() => {
     if (!ready || !containerRef.current || containerRef.current.firstChild || !PlaceACRef.current) return
-    const el = new PlaceACRef.current({})
+    const el = new PlaceACRef.current({ includedRegionCodes: ['fr'] })
     el.style.colorScheme = 'light'
     if (initialValue) (el as any).value = initialValue
     containerRef.current.appendChild(el)
-    el.addEventListener('gmp-placeselect', async (e: any) => {
-      const place = e.place ?? e.detail?.place
+    el.addEventListener('gmp-select', async (e: any) => {
+      const place = e.placePrediction?.toPlace()
       if (!place) return
       onInput?.()
       await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
