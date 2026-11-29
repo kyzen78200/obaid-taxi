@@ -81,12 +81,11 @@ export default function BookingPage() {
         el.style.colorScheme = 'light'
         pickupRef.current.appendChild(el)
         el.addEventListener('gmp-placeselect', async (e: any) => {
-          try {
-            const place = e.place
-            await place.fetchFields({ fields: ['formattedAddress', 'location'] })
-            setPickup(place.formattedAddress ?? '')
-            if (place.location) setPickupCoords({ lat: place.location.lat(), lng: place.location.lng() })
-          } catch {}
+          const place = e.place ?? e.detail?.place
+          if (!place) return
+          await place.fetchFields({ fields: ['formattedAddress', 'location'] })
+          setPickup(place.formattedAddress ?? '')
+          if (place.location) setPickupCoords({ lat: place.location.lat(), lng: place.location.lng() })
         })
       }
 
@@ -95,12 +94,11 @@ export default function BookingPage() {
         el.style.colorScheme = 'light'
         dropoffRef.current.appendChild(el)
         el.addEventListener('gmp-placeselect', async (e: any) => {
-          try {
-            const place = e.place
-            await place.fetchFields({ fields: ['formattedAddress', 'location'] })
-            setDropoff(place.formattedAddress ?? '')
-            if (place.location) setDropoffCoords({ lat: place.location.lat(), lng: place.location.lng() })
-          } catch {}
+          const place = e.place ?? e.detail?.place
+          if (!place) return
+          await place.fetchFields({ fields: ['formattedAddress', 'location'] })
+          setDropoff(place.formattedAddress ?? '')
+          if (place.location) setDropoffCoords({ lat: place.location.lat(), lng: place.location.lng() })
         })
       }
     }

@@ -47,32 +47,33 @@ function PlacesInput({
   const containerRef = useRef<HTMLDivElement>(null)
   const onPlaceSelectedRef = useRef(onPlaceSelected)
   onPlaceSelectedRef.current = onPlaceSelected   // toujours à jour, pas de stale closure
-  const [ready, setReady] = useState<any>(null)
+  const PlaceACRef = useRef<any>(null)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     loadGoogleMaps(MAPS_API_KEY).then(async () => {
       const { PlaceAutocompleteElement } = await (window as any).google.maps.importLibrary('places')
-      setReady(PlaceAutocompleteElement)
+      PlaceACRef.current = PlaceAutocompleteElement
+      setReady(true)
     })
   }, [])
 
   useEffect(() => {
-    if (!ready || !containerRef.current || containerRef.current.firstChild) return
-    const el = new (ready as any)({})
+    if (!ready || !containerRef.current || containerRef.current.firstChild || !PlaceACRef.current) return
+    const el = new PlaceACRef.current({})
     el.style.colorScheme = 'light'
     if (initialValue) (el as any).value = initialValue
     containerRef.current.appendChild(el)
     el.addEventListener('gmp-placeselect', async (e: any) => {
-      try {
-        const place = e.place
-        onInput?.()
-        await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
-        if (!place.location) return
-        const lat = place.location.lat()
-        const lng = place.location.lng()
-        const name = place.displayName ?? place.formattedAddress ?? ''
-        onPlaceSelectedRef.current(name, lat, lng)
-      } catch {}
+      const place = e.place ?? e.detail?.place
+      if (!place) return
+      onInput?.()
+      await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] })
+      if (!place.location) return
+      const lat = place.location.lat()
+      const lng = place.location.lng()
+      const name = place.displayName ?? place.formattedAddress ?? ''
+      onPlaceSelectedRef.current(name, lat, lng)
     })
   }, [ready])
 
