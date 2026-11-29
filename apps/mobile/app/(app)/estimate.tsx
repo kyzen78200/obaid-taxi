@@ -79,6 +79,10 @@ export default function EstimateScreen() {
   const loyaltyPoints = calculateLoyaltyPoints(estimate.distance_km)
   const departureLabel = format(new Date(formData.scheduled_at), "EEEE d MMMM 'à' HH'h'mm", { locale: fr })
 
+  const hasLongDistancePromo = !estimate.is_forfait && estimate.distance_km > 20
+  const promoMin = hasLongDistancePromo ? Math.round(estimate.estimated_min * 0.8) : null
+  const promoMax = hasLongDistancePromo ? Math.round(estimate.estimated_max * 0.8) : null
+
   return (
     <View style={styles.container}>
       {/* ── Carte ── */}
@@ -149,6 +153,22 @@ export default function EstimateScreen() {
                 <Text style={styles.priceMin}>{estimate.estimated_min}€</Text>
               </View>
               <Text style={styles.priceNote}>Prix fixe · Paiement à bord</Text>
+            </>
+          ) : hasLongDistancePromo ? (
+            <>
+              <Text style={styles.priceLabel}>Votre course coûtera environ</Text>
+              <View style={styles.priceRowStruck}>
+                <Text style={styles.priceStruck}>{estimate.estimated_min}€ – {estimate.estimated_max}€</Text>
+              </View>
+              <View style={styles.promoRow}>
+                <View style={styles.promoBadge}>
+                  <Text style={styles.promoBadgeText}>-20%</Text>
+                </View>
+                <Text style={styles.promoMin}>{promoMin}€</Text>
+                <Text style={styles.promoSeparator}> – </Text>
+                <Text style={styles.promoMax}>{promoMax}€</Text>
+              </View>
+              <Text style={styles.priceNote}>Réduction longue distance · Paiement à bord</Text>
             </>
           ) : (
             <>
@@ -346,6 +366,27 @@ const styles = StyleSheet.create({
   priceSeparator: { color: '#93C5FD', fontSize: 28 },
   priceMax: { color: '#BFDBFE', fontSize: 36, fontWeight: '600' },
   priceNote: { color: '#93C5FD', fontSize: 13, marginTop: 8 },
+
+  priceRowStruck: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 4 },
+  priceStruck: {
+    color: '#93C5FD',
+    fontSize: 24,
+    fontWeight: '500',
+    textDecorationLine: 'line-through',
+    opacity: 0.75,
+  },
+  promoRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 2 },
+  promoBadge: {
+    backgroundColor: '#16A34A',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    alignSelf: 'center',
+  },
+  promoBadgeText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  promoMin: { color: '#4ADE80', fontSize: 42, fontWeight: '800' },
+  promoSeparator: { color: '#86EFAC', fontSize: 28 },
+  promoMax: { color: '#86EFAC', fontSize: 36, fontWeight: '600' },
 
   card: {
     backgroundColor: '#FFFFFF',
