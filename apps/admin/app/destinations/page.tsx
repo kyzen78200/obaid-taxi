@@ -81,7 +81,7 @@ function PlacesInput({
     <div className="relative">
       <div
         ref={containerRef}
-        className="w-full border border-gray-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-blue-500"
+        className="w-full border border-gray-300 rounded-lg focus-within:ring-2 focus-within:ring-blue-500"
       />
       {!ready && (
         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">…</span>

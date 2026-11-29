@@ -135,8 +135,8 @@ export default function ConfirmPage() {
       })
     }
 
-    // Notifier l'admin
-    fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL ?? 'https://admin.otaxi.fr'}/api/notify/booking-created`, {
+    // Notifier l'admin via proxy serveur (évite d'exposer le secret)
+    fetch('/api/notify-booking', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bookingId: data.id }),
