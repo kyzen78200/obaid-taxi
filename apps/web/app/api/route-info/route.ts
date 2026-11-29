@@ -9,25 +9,35 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Missing params' }, { status: 400 })
   }
 
-  const params = new URLSearchParams({
-    origin,
-    destination,
-    key: process.env.GOOGLE_MAPS_SERVER_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
+  const apiKey = process.env.GOOGLE_MAPS_SERVER_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!
+
+  const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': apiKey,
+      'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
+    },
+    body: JSON.stringify({
+      origin: { address: origin },
+      destination: { address: destination },
+      travelMode: 'DRIVE',
+      routingPreference: 'TRAFFIC_UNAWARE',
+    }),
   })
 
-  const res = await fetch(
-    `https://maps.googleapis.com/maps/api/directions/json?${params}`
-  )
   const data = await res.json()
 
-  if (data.status !== 'OK' || !data.routes?.[0]) {
-    return NextResponse.json({ error: data.status }, { status: 400 })
+  if (!res.ok || !data.routes?.[0]) {
+    console.error('[route-info] Routes API error:', JSON.stringify(data))
+    return NextResponse.json({ error: data.error?.message ?? 'Routes API error' }, { status: 400 })
   }
 
-  const leg = data.routes[0].legs[0]
+  const route = data.routes[0]
+  const durationSeconds = parseInt(route.duration ?? '0s', 10)
   return NextResponse.json({
-    distance_km: Math.round((leg.distance.value / 1000) * 10) / 10,
-    duration_min: Math.round(leg.duration.value / 60),
-    polyline: data.routes[0].overview_polyline.points,
+    distance_km: Math.round((route.distanceMeters / 1000) * 10) / 10,
+    duration_min: Math.round(durationSeconds / 60),
+    polyline: route.polyline?.encodedPolyline ?? '',
   })
 }
