@@ -167,7 +167,7 @@ export default function DestinationsPage() {
       } else {
         const { error } = await supabase.from('fare_packages').insert({
           name: formName.trim(), type: formType, lat: formLat, lng: formLng,
-          price: 0, active: true, zone_id: null,
+          price: null, active: true, zone_id: null,
         })
         if (error) throw error
         showNotif('Point d\'intérêt créé', 'success')
