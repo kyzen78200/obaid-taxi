@@ -24,7 +24,7 @@ function loadGoogleMaps(apiKey: string): Promise<void> {
     if (existing) { existing.addEventListener('load', () => resolve()); return }
     const script = document.createElement('script')
     script.id = 'gm-script'
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&v=weekly&loading=async`
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&v=weekly`
     script.async = true
     script.onload = () => resolve()
     document.head.appendChild(script)
