@@ -11,6 +11,7 @@ interface Destination {
   type: 'station' | 'airport'
   lat: number | null
   lng: number | null
+  price: number | null
   active: boolean
 }
 
@@ -105,6 +106,7 @@ export default function DestinationsPage() {
   const [formType, setFormType] = useState<'station' | 'airport'>('station')
   const [formLat, setFormLat] = useState<number | null>(null)
   const [formLng, setFormLng] = useState<number | null>(null)
+  const [formPrice, setFormPrice] = useState<string>('')
   const [coordsConfirmed, setCoordsConfirmed] = useState(false)
 
   useEffect(() => { fetchDestinations() }, [])
@@ -113,7 +115,7 @@ export default function DestinationsPage() {
     setLoading(true)
     const { data } = await supabase
       .from('fare_packages')
-      .select('id, name, type, lat, lng, active')
+      .select('id, name, type, lat, lng, price, active')
       .order('type').order('name')
     const seen = new Set<string>()
     const unique: Destination[] = []
@@ -131,12 +133,13 @@ export default function DestinationsPage() {
 
   function openCreateForm() {
     setEditingDest(null); setFormAddress(''); setFormName(''); setFormType('station')
-    setFormLat(null); setFormLng(null); setCoordsConfirmed(false); setShowForm(true)
+    setFormLat(null); setFormLng(null); setFormPrice(''); setCoordsConfirmed(false); setShowForm(true)
   }
 
   function openEditForm(dest: Destination) {
     setEditingDest(dest); setFormAddress(dest.name); setFormName(dest.name)
     setFormType(dest.type); setFormLat(dest.lat); setFormLng(dest.lng)
+    setFormPrice(dest.price != null ? String(dest.price) : '')
     setCoordsConfirmed(dest.lat != null); setShowForm(true)
   }
 
@@ -155,19 +158,23 @@ export default function DestinationsPage() {
     if (!coordsConfirmed || formLat == null || formLng == null) {
       showNotif('Veuillez sélectionner un lieu dans les suggestions Google pour obtenir les coordonnées', 'error'); return
     }
+    const price = parseFloat(formPrice)
+    if (!formPrice || isNaN(price) || price <= 0) {
+      showNotif('Le prix forfaitaire doit être supérieur à 0', 'error'); return
+    }
     setSaving(true)
     try {
       if (editingDest) {
         const { error } = await supabase
           .from('fare_packages')
-          .update({ name: formName.trim(), type: formType, lat: formLat, lng: formLng })
+          .update({ name: formName.trim(), type: formType, lat: formLat, lng: formLng, price })
           .eq('name', editingDest.name)
         if (error) throw error
         showNotif('Point d\'intérêt mis à jour', 'success')
       } else {
         const { error } = await supabase.from('fare_packages').insert({
           name: formName.trim(), type: formType, lat: formLat, lng: formLng,
-          price: 0, active: true, zone_id: null,
+          price, active: true, zone_id: null,
         })
         if (error) throw error
         showNotif('Point d\'intérêt créé', 'success')
@@ -251,10 +258,20 @@ export default function DestinationsPage() {
                   <option value="airport">Aéroport</option>
                 </select>
               </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Prix forfaitaire (€)</label>
+                <input
+                  type="number" min="1" step="1" value={formPrice}
+                  onChange={e => setFormPrice(e.target.value)}
+                  placeholder="ex. 85"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
             </div>
 
             <div className="flex gap-3 mt-5">
-              <button onClick={handleSave} disabled={saving || !coordsConfirmed}
+              <button onClick={handleSave} disabled={saving || !coordsConfirmed || !formPrice}
                 className="bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors">
                 {saving ? 'Enregistrement…' : (editingDest ? 'Mettre à jour' : 'Ajouter')}
               </button>
