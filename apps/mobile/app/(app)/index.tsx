@@ -463,6 +463,7 @@ export default function SearchScreen() {
                       }
                     }}
                     query={{ key: GOOGLE_MAPS_API_KEY, language: 'fr', components: 'country:fr' }}
+                    requestUrl={{ useOnPlatform: 'all', url: 'https://otaxi.fr/api/places' }}
                     fetchDetails
                     styles={placesStyles}
                     enablePoweredByContainer={false}
@@ -497,6 +498,7 @@ export default function SearchScreen() {
                           }
                         }}
                         query={{ key: GOOGLE_MAPS_API_KEY, language: 'fr', components: 'country:fr' }}
+                        requestUrl={{ useOnPlatform: 'all', url: 'https://otaxi.fr/api/places' }}
                         fetchDetails
                         styles={placesStyles}
                         enablePoweredByContainer={false}
