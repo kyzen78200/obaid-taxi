@@ -24,29 +24,36 @@ export async function getRouteInfo(
   origin: { lat: number; lng: number },
   destination: { lat: number; lng: number }
 ): Promise<RouteInfo> {
-  const url = new URL('https://maps.googleapis.com/maps/api/directions/json')
-  url.searchParams.set('origin', `${origin.lat},${origin.lng}`)
-  url.searchParams.set('destination', `${destination.lat},${destination.lng}`)
-  url.searchParams.set('key', GOOGLE_MAPS_API_KEY)
-  url.searchParams.set('language', 'fr')
-  url.searchParams.set('region', 'fr')
+  const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
+      'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
+    },
+    body: JSON.stringify({
+      origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
+      destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+      travelMode: 'DRIVE',
+      routingPreference: 'TRAFFIC_UNAWARE',
+    }),
+  })
 
-  const res = await fetch(url.toString())
   if (!res.ok) throw new Error('Erreur lors du calcul de l\'itinéraire')
 
   const data = await res.json()
 
-  if (data.status !== 'OK' || !data.routes.length) {
+  if (!data.routes?.length) {
     throw new Error('Impossible de calculer l\'itinéraire')
   }
 
   const route = data.routes[0]
-  const leg = route.legs[0]
+  const durationSeconds = parseInt(route.duration ?? '0s', 10)
 
   return {
-    distance_km: leg.distance.value / 1000,
-    duration_min: Math.ceil(leg.duration.value / 60),
-    encoded_polyline: route.overview_polyline.points,
+    distance_km: Math.round((route.distanceMeters / 1000) * 10) / 10,
+    duration_min: Math.ceil(durationSeconds / 60),
+    encoded_polyline: route.polyline?.encodedPolyline ?? '',
   }
 }
 
