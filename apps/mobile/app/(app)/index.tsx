@@ -702,7 +702,7 @@ export default function SearchScreen() {
 }
 
 const placesStyles = {
-  container: { flex: 0 },
+  container: { flex: 0, overflow: 'visible' as const },
   textInputContainer: { backgroundColor: 'transparent' },
   textInput: {
     fontSize: 15,
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: '#111827', marginTop: 2 },
 
   // ── Carte adresse ──
-  locationCard: { zIndex: 20 },
+  locationCard: { zIndex: 20, overflow: 'visible' },
   card: {
     backgroundColor: 'rgba(255,255,255,0.96)',
     borderRadius: 16,
@@ -759,12 +759,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 4,
+    overflow: 'visible',
   },
-  locationRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', minHeight: 44, overflow: 'visible' },
   dot: { width: 10, height: 10, borderRadius: 5, marginRight: 12, flexShrink: 0 },
   dotBlue: { backgroundColor: '#1D4ED8' },
   dotGray: { backgroundColor: '#9CA3AF' },
-  autocompleteWrapper: { flex: 1 },
+  autocompleteWrapper: { flex: 1, overflow: 'visible' },
   locationBtn: { marginLeft: 8, padding: 4 },
   locationBtnText: { fontSize: 20 },
   separator: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 6, marginLeft: 22 },
