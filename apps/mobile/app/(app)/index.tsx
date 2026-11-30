@@ -9,7 +9,7 @@ import MapView, { Marker } from 'react-native-maps'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import * as Location from 'expo-location'
-import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete'
+import { PlacesAutocomplete, type PlacesAutocompleteRef } from '../../components/PlacesAutocomplete'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useBookingStore } from '../../store/booking'
 import { useAuthStore } from '../../store/auth'
@@ -81,8 +81,8 @@ export default function SearchScreen() {
   const [loading, setLoading] = useState(false)
   const [locating, setLocating] = useState(false)
 
-  const pickupRef  = useRef<any>(null)
-  const dropoffRef = useRef<any>(null)
+  const pickupRef  = useRef<PlacesAutocompleteRef>(null)
+  const dropoffRef = useRef<PlacesAutocompleteRef>(null)
 
   // ── Pré-remplissage "Reprendre ce trajet" ────────────────────────────────
   useEffect(() => {
@@ -449,25 +449,13 @@ export default function SearchScreen() {
               <View style={styles.locationRow}>
                 <View style={[styles.dot, styles.dotBlue]} />
                 <View style={styles.autocompleteWrapper}>
-                  <GooglePlacesAutocomplete
+                  <PlacesAutocomplete
                     ref={pickupRef}
                     placeholder={isForfaitZone ? 'Votre adresse' : 'Point de départ'}
-                    onPress={(data, details) => {
-                      if (details?.geometry?.location) {
-                        const newPickup = {
-                          address: data.description,
-                          coords: { lat: details.geometry.location.lat, lng: details.geometry.location.lng },
-                        }
-                        setPickup(newPickup)
-                        fitMapToMarkers(newPickup, dropoff)
-                      }
+                    onSelect={(result) => {
+                      setPickup(result)
+                      fitMapToMarkers(result, dropoff)
                     }}
-                    query={{ key: GOOGLE_MAPS_API_KEY, language: 'fr', components: 'country:fr' }}
-                    requestUrl={{ useOnPlatform: 'all', url: 'https://otaxi.fr/api/places' }}
-                    fetchDetails
-                    styles={placesStyles}
-                    enablePoweredByContainer={false}
-                    keyboardShouldPersistTaps="handled"
                   />
                 </View>
                 <TouchableOpacity onPress={handleUseCurrentLocation} style={styles.locationBtn}>
@@ -484,25 +472,13 @@ export default function SearchScreen() {
                   <View style={styles.locationRow}>
                     <View style={[styles.dot, styles.dotGray]} />
                     <View style={styles.autocompleteWrapper}>
-                      <GooglePlacesAutocomplete
+                      <PlacesAutocomplete
                         ref={dropoffRef}
                         placeholder="Destination"
-                        onPress={(data, details) => {
-                          if (details?.geometry?.location) {
-                            const newDropoff = {
-                              address: data.description,
-                              coords: { lat: details.geometry.location.lat, lng: details.geometry.location.lng },
-                            }
-                            setDropoff(newDropoff)
-                            fitMapToMarkers(pickup, newDropoff)
-                          }
+                        onSelect={(result) => {
+                          setDropoff(result)
+                          fitMapToMarkers(pickup, result)
                         }}
-                        query={{ key: GOOGLE_MAPS_API_KEY, language: 'fr', components: 'country:fr' }}
-                        requestUrl={{ useOnPlatform: 'all', url: 'https://otaxi.fr/api/places' }}
-                        fetchDetails
-                        styles={placesStyles}
-                        enablePoweredByContainer={false}
-                        keyboardShouldPersistTaps="handled"
                       />
                     </View>
                   </View>
@@ -701,31 +677,6 @@ export default function SearchScreen() {
   )
 }
 
-const placesStyles = {
-  container: { flex: 0, overflow: 'visible' as const },
-  textInputContainer: { backgroundColor: 'transparent' },
-  textInput: {
-    fontSize: 15,
-    color: '#111827',
-    backgroundColor: 'transparent',
-    paddingHorizontal: 0,
-    height: 40,
-  },
-  listView: {
-    position: 'absolute' as const,
-    top: 42,
-    left: 0,
-    right: 0,
-    zIndex: 10,
-    backgroundColor: '#FFF',
-    borderRadius: 8,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-}
 
 const styles = StyleSheet.create({
   // ── Layout principal ──
