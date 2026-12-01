@@ -388,6 +388,11 @@ export default function BookingStatusScreen() {
               ? `${booking.estimated_min}€ (forfait)`
               : `${booking.estimated_min}€ – ${booking.estimated_max}€`}
           />
+          {(booking as any).promo_label && (
+            <View style={styles.promoRow}>
+              <Text style={styles.promoRowText}>🏷 {(booking as any).promo_label}</Text>
+            </View>
+          )}
           <DetailRow icon="resize-outline" label="Distance" value={`${booking.distance_km.toFixed(1)} km`} />
           {booking.notes && <DetailRow icon="document-text-outline" label="Notes" value={booking.notes} />}
         </View>
@@ -639,6 +644,17 @@ const styles = StyleSheet.create({
   detailContent: { flex: 1 },
   detailLabel: { fontSize: 12, color: '#9CA3AF', marginBottom: 2 },
   detailValue: { fontSize: 14, color: '#111827', fontWeight: '500' },
+
+  promoRow: {
+    marginLeft: 36,
+    marginBottom: 4,
+    backgroundColor: '#DCFCE7',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    alignSelf: 'flex-start',
+  },
+  promoRowText: { fontSize: 12, color: '#166534', fontWeight: '600' },
 
   cancelButton: {
     borderWidth: 1, borderColor: '#EF4444',

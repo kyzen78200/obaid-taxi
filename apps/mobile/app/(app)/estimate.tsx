@@ -45,7 +45,7 @@ export default function EstimateScreen() {
   const insets = useSafeAreaInsets()
   const mapRef = useRef<MapView>(null)
 
-  const { formData, estimate, routePolyline } = useBookingStore()
+  const { formData, estimate, routePolyline, setEstimate, setPromoLabel } = useBookingStore()
   const { profile, session } = useAuthStore()
   const [showAuthModal, setShowAuthModal] = useState(false)
 
@@ -238,6 +238,10 @@ export default function EstimateScreen() {
         <TouchableOpacity
           style={styles.reserveButton}
           onPress={() => {
+            if (hasLongDistancePromo && promoMin !== null && promoMax !== null) {
+              setEstimate({ ...estimate, estimated_min: promoMin, estimated_max: promoMax })
+              setPromoLabel('Réduction longue distance -20%')
+            }
             if (session) {
               router.push('/(app)/confirm')
             } else {
@@ -281,7 +285,14 @@ export default function EstimateScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.modalGhostBtn}
-              onPress={() => { setShowAuthModal(false); router.push('/(app)/confirm') }}
+              onPress={() => {
+                if (hasLongDistancePromo && promoMin !== null && promoMax !== null) {
+                  setEstimate({ ...estimate, estimated_min: promoMin, estimated_max: promoMax })
+                  setPromoLabel('Réduction longue distance -20%')
+                }
+                setShowAuthModal(false)
+                router.push('/(app)/confirm')
+              }}
             >
               <Text style={styles.modalGhostBtnText}>Continuer sans compte</Text>
             </TouchableOpacity>

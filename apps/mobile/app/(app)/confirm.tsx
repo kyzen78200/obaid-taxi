@@ -18,7 +18,7 @@ const MAX_PDF_SIZE = 5 * 1024 * 1024 // 5 MB
 
 export default function ConfirmScreen() {
   const router = useRouter()
-  const { formData, estimate, reset } = useBookingStore()
+  const { formData, estimate, promoLabel, reset } = useBookingStore()
   const { user, profile, isGuest: isGuestFlag } = useAuthStore()
   const isGuest = isGuestFlag || !user?.id
   const { addBooking: addGuestBooking } = useGuestHistoryStore()
@@ -129,6 +129,7 @@ export default function ConfirmScreen() {
 
         notes: notes.trim() || null,
         status: 'pending',
+        promo_label: promoLabel ?? null,
       }
 
       const { data, error } = await supabase

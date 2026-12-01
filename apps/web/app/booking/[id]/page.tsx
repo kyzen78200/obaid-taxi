@@ -27,6 +27,7 @@ interface Booking {
   notes: string | null
   is_conventional: boolean
   attestation_url: string | null
+  promo_label: string | null
   drivers?: { first_name: string; last_name: string; phone: string | null } | null
 }
 
@@ -143,7 +144,7 @@ export default function BookingStatusPage() {
   async function loadBooking() {
     const { data, error } = await supabase
       .from('bookings')
-      .select('id, pickup_address, pickup_lat, pickup_lng, dropoff_address, dropoff_lat, dropoff_lng, scheduled_at, trip_type, status, estimated_min, estimated_max, base_price, distance_km, duration_min, refusal_comment, cancellation_reason, notes, is_conventional, attestation_url, drivers(first_name, last_name, phone)')
+      .select('id, pickup_address, pickup_lat, pickup_lng, dropoff_address, dropoff_lat, dropoff_lng, scheduled_at, trip_type, status, estimated_min, estimated_max, base_price, distance_km, duration_min, refusal_comment, cancellation_reason, notes, is_conventional, attestation_url, promo_label, drivers(first_name, last_name, phone)')
       .eq('id', params.id)
       .single()
 
@@ -400,6 +401,11 @@ export default function BookingStatusPage() {
                   ? `${booking.base_price.toFixed(2)} €`
                   : `${booking.estimated_min}–${booking.estimated_max} €`}
               </p>
+              {booking.promo_label && (
+                <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded-md mt-1">
+                  🏷 {booking.promo_label}
+                </span>
+              )}
             </div>
           </div>
 
