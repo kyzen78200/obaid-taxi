@@ -11,6 +11,18 @@ export async function GET(req: NextRequest) {
 
   const apiKey = process.env.GOOGLE_MAPS_SERVER_KEY ?? process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!
 
+  function toWaypoint(value: string) {
+    const parts = value.split(',')
+    if (parts.length === 2) {
+      const lat = parseFloat(parts[0])
+      const lng = parseFloat(parts[1])
+      if (!isNaN(lat) && !isNaN(lng)) {
+        return { location: { latLng: { latitude: lat, longitude: lng } } }
+      }
+    }
+    return { address: value }
+  }
+
   const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
     method: 'POST',
     headers: {
@@ -19,8 +31,8 @@ export async function GET(req: NextRequest) {
       'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline',
     },
     body: JSON.stringify({
-      origin: { address: origin },
-      destination: { address: destination },
+      origin: toWaypoint(origin),
+      destination: toWaypoint(destination),
       travelMode: 'DRIVE',
       routingPreference: 'TRAFFIC_UNAWARE',
     }),
