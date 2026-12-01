@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { loadBookingSession, type BookingSession } from '@/lib/booking-session'
+import { loadBookingSession, saveBookingSession, type BookingSession } from '@/lib/booking-session'
 import Link from 'next/link'
 
 const TARIFF_LABELS: Record<string, string> = {
@@ -163,7 +163,12 @@ export default function EstimatePage() {
         </div>
 
         <button
-          onClick={() => router.push('/confirm')}
+          onClick={() => {
+            if (hasLongDistancePromo && promoMin !== null && promoMax !== null) {
+              saveBookingSession({ ...session, estimated_min: promoMin, estimated_max: promoMax, promo_label: 'Réduction longue distance -20%' })
+            }
+            router.push('/confirm')
+          }}
           className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3.5 rounded-xl transition-colors text-sm"
         >
           Confirmer la réservation →

@@ -184,10 +184,9 @@ export default function BookingStatusScreen() {
     if (error) {
       Alert.alert('Erreur', 'Impossible d\'annuler la course.')
     } else {
-      // Mettre à jour le store local pour les invités
+      setBooking((prev) => prev ? { ...prev, status: 'cancelled', cancellation_reason: reason } : prev)
       if (isGuest) {
         updateGuestStatus(id as string, 'cancelled')
-        setBooking((prev) => prev ? { ...prev, status: 'cancelled', cancellation_reason: reason } : prev)
       }
     }
     setCancelling(false)

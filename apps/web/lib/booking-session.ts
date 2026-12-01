@@ -19,6 +19,8 @@ export interface BookingSession {
   // Forfait
   forfait_id?: string | null
   forfait_name?: string | null
+  // Remise appliquée
+  promo_label?: string | null
 }
 
 const KEY = 'otaxi-booking-session'

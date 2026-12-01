@@ -79,6 +79,7 @@ export default function ConfirmPage() {
       estimated_max: session.estimated_max,
       notes: notes.trim() || null,
       status: 'pending',
+      promo_label: session.promo_label ?? null,
     }
 
     if (session.forfait_id) bookingPayload.forfait_id = session.forfait_id
