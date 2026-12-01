@@ -28,13 +28,29 @@ export async function getRouteInfo(
     origin: `${origin.lat},${origin.lng}`,
     destination: `${destination.lat},${destination.lng}`,
   })
-  const res = await fetch(`https://otaxi.fr/api/route-info?${params}`)
+  const url = `https://otaxi.fr/api/route-info?${params}`
+  console.log('[getRouteInfo] calling', url)
 
-  if (!res.ok) throw new Error('Erreur lors du calcul de l\'itinéraire')
+  let res: Response
+  try {
+    res = await fetch(url)
+  } catch (err) {
+    console.error('[getRouteInfo] fetch failed (réseau) :', err)
+    throw new Error(`Réseau: impossible de joindre le serveur`)
+  }
+
+  console.log('[getRouteInfo] status', res.status)
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '(no body)')
+    console.error('[getRouteInfo] HTTP error', res.status, text)
+    throw new Error(`Erreur serveur ${res.status}: ${text.slice(0, 120)}`)
+  }
 
   const data = await res.json()
+  console.log('[getRouteInfo] response', JSON.stringify(data))
 
-  if (data.error) throw new Error('Impossible de calculer l\'itinéraire')
+  if (data.error) throw new Error(`API: ${data.error}`)
 
   return {
     distance_km: data.distance_km,
