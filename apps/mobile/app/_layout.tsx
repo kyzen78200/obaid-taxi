@@ -68,6 +68,15 @@ export default function RootLayout() {
             .eq('id', session.user.id)
             .single()
           setProfile(profile)
+
+          // Rattache silencieusement les réservations invité au nouveau compte
+          if (event === 'SIGNED_IN') {
+            supabase.rpc('link_guest_bookings').then(({ data: linked }) => {
+              if (linked && linked > 0) {
+                console.log(`[auth] ${linked} réservation(s) invité rattachée(s) au compte`)
+              }
+            })
+          }
         } else {
           setProfile(null)
         }
