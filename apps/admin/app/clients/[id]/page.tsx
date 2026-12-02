@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import AdminLayout from '@/components/AdminLayout'
 import StatusBadge from '@/components/StatusBadge'
+import DeleteClientButton from '@/components/DeleteClientButton'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AlertTriangle, Star } from '@/components/Icons'
@@ -41,12 +42,15 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
   return (
     <AdminLayout>
         {/* Header */}
-        <div className="mb-6">
-          <Link href="/clients" className="text-gray-400 hover:text-gray-600 text-sm transition-colors mb-1 inline-block">
-            ← Clients
-          </Link>
-          <h1 className="text-2xl font-bold text-gray-900">{client.full_name ?? 'Client'}</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Compte enregistré</p>
+        <div className="mb-6 flex items-start justify-between">
+          <div>
+            <Link href="/clients" className="text-gray-400 hover:text-gray-600 text-sm transition-colors mb-1 inline-block">
+              ← Clients
+            </Link>
+            <h1 className="text-2xl font-bold text-gray-900">{client.full_name ?? 'Client'}</h1>
+            <p className="text-sm text-gray-500 mt-0.5">Compte enregistré</p>
+          </div>
+          <DeleteClientButton clientId={client.id} clientName={client.full_name ?? 'ce client'} />
         </div>
 
         {/* No-show alert */}
