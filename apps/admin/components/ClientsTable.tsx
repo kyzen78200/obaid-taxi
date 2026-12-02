@@ -49,18 +49,17 @@ export default function ClientsTable({ clients }: { clients: Client[] }) {
   async function handleBulkDelete() {
     setBulkError(null)
     const ids = Array.from(selected)
-    const results = await Promise.all(
-      ids.map(clientId =>
-        fetch('/api/admin/delete-client', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ clientId }),
-        }).then(r => r.json().then(data => ({ ok: r.ok, data })))
-      )
-    )
-    const failed = results.filter(r => !r.ok)
-    if (failed.length > 0) {
-      setBulkError(`${failed.length} suppression(s) ont échoué. Rechargez la page.`)
+    let failCount = 0
+    for (const clientId of ids) {
+      const res = await fetch('/api/admin/delete-client', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId }),
+      })
+      if (!res.ok) failCount++
+    }
+    if (failCount > 0) {
+      setBulkError(`${failCount} suppression(s) ont échoué. Rechargez la page.`)
     }
     setConfirmDelete(false)
     setSelected(new Set())
