@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import AdminLayout from '@/components/AdminLayout'
+import ClientsTable from '@/components/ClientsTable'
 import Link from 'next/link'
-import { User, Users, Star, AlertTriangle } from '@/components/Icons'
+import { User, Users, AlertTriangle } from '@/components/Icons'
 
 const PAGE_SIZE = 30
 
@@ -163,49 +164,12 @@ export default async function ClientsPage({ searchParams }: { searchParams: Sear
               {!profiles || profiles.length === 0 ? (
                 <div className="px-6 py-8 text-center text-gray-400 text-sm">Aucun client enregistré</div>
               ) : (
-                <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100 bg-gray-50">
-                      <th className="px-6 py-3">Nom</th>
-                      <th className="px-6 py-3">Téléphone</th>
-                      <th className="px-6 py-3">Points</th>
-                      <th className="px-6 py-3">Inscrit le</th>
-                      <th className="px-6 py-3">Alertes</th>
-                      <th className="px-6 py-3">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {profiles.map((client, i) => {
-                      const noShowCount = noShowMap[client.id] ?? 0
-                      return (
-                        <tr key={client.id} className={`hover:bg-blue-50 transition-colors ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                          <td className="px-6 py-4 font-medium text-gray-900">{client.full_name ?? '—'}</td>
-                          <td className="px-6 py-4 text-gray-600">{client.phone ?? '—'}</td>
-                          <td className="px-6 py-4">
-                            <span className="text-yellow-700 font-medium flex items-center gap-1"><Star className="w-3.5 h-3.5" /> {client.loyalty_points ?? 0}</span>
-                          </td>
-                          <td className="px-6 py-4 text-gray-500 text-xs">
-                            {new Date(client.created_at).toLocaleDateString('fr-FR')}
-                          </td>
-                          <td className="px-6 py-4">
-                            {noShowCount > 0 && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                <AlertTriangle className="w-3 h-3" /> {noShowCount} no-show
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4">
-                            <Link href={`/clients/${client.id}`} className="text-blue-700 hover:text-blue-900 font-medium text-sm">
-                              Voir →
-                            </Link>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-                </div>
+                <ClientsTable
+                  clients={(profiles ?? []).map(c => ({
+                    ...c,
+                    noShowCount: noShowMap[c.id] ?? 0,
+                  }))}
+                />
               )}
             </div>
           )}
